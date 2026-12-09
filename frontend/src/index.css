@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { background: #E6ECDD; }
+body { background: linear-gradient(180deg, #EEF2E6 0%, #E1E9D6 100%); background-attachment: fixed; color: #1C3326; font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 3px solid #55663F; outline-offset: 2px; border-radius: 14px; }
+::selection { background: #D3F25B; color: #1C3326; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* ---------- animated background ---------- */
+.blob { position: absolute; border-radius: 9999px; filter: blur(70px); will-change: transform; }
+.blob-a { width: 520px; height: 520px; left: -140px; top: -140px; background: #A9B89C; opacity: .65; animation: driftA 24s ease-in-out infinite alternate; }
+.blob-b { width: 420px; height: 420px; right: -120px; top: 22%; background: #D3F25B; opacity: .38; animation: driftB 28s ease-in-out infinite alternate; }
+.blob-c { width: 620px; height: 620px; left: 18%; bottom: -260px; background: #EFE7CF; opacity: .8; animation: driftC 32s ease-in-out infinite alternate; }
+.spot { position: absolute; left: 0; top: 0; width: 460px; height: 460px; border-radius: 9999px; background: radial-gradient(circle, rgba(211,242,91,.38), transparent 66%); transform: translate3d(var(--mx, 60vw), var(--my, 20vh), 0) translate(-50%, -50%); transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+@media (hover: none) { .spot { display: none; } }
+.contour path { fill: none; stroke: #55663F; stroke-opacity: .13; stroke-width: 1.4; stroke-dasharray: 10 14; animation: dash 38s linear infinite; }
+.contour path:nth-child(even) { animation-direction: reverse; stroke-opacity: .09; }
+@keyframes driftA { to { transform: translate(160px, 120px) scale(1.15); } }
+@keyframes driftB { to { transform: translate(-180px, 90px) scale(.9); } }
+@keyframes driftC { to { transform: translate(-140px, -80px) scale(1.12); } }
+@keyframes dash { to { stroke-dashoffset: -480; } }
+
+/* ---------- entrances ---------- */
+/* backwards (not forwards) so hover transforms still work after the entrance ends */
+.rise { animation: rise .8s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: var(--d, 0ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+.screen-in { animation: screenIn .45s ease both; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
+.reveal.is-in { opacity: 1; transform: none; }
+.swap { animation: swap .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes swap { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: none; } }
+.slide-in { animation: slideIn .4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+
+/* ---------- headline marker (ref 2 "Perfect Stay") ---------- */
+.marker { position: relative; display: inline-block; z-index: 0; }
+.marker::before { content: ""; position: absolute; inset: 52% -6px 2px -6px; background: #D3F25B; border-radius: 10px; z-index: -1; transform-origin: left; transform: scaleX(0); animation: draw .9s .55s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes draw { to { transform: scaleX(1); } }
+
+/* ---------- surfaces + buttons ---------- */
+@layer components {
+  .glass { @apply bg-white/65 backdrop-blur-md ring-1 ring-white/70 shadow-card; }
+  .lift { @apply transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-lift; }
+  .btn { @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full font-semibold transition duration-300 active:scale-95 disabled:opacity-50 disabled:active:scale-100; }
+  :is(.btn, .btn-primary, .btn-lime, .btn-ghost)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); transform: translateX(-120%); transition: transform .7s ease; }
+  :is(.btn, .btn-primary, .btn-lime, .btn-ghost):not(:disabled):hover::after { transform: translateX(120%); }
+  .btn-primary { @apply btn bg-olive text-white shadow-card hover:bg-forest hover:shadow-lift; }
+  .btn-lime { @apply btn bg-lime text-forest shadow-card hover:shadow-lift hover:brightness-95; }
+  .btn-ghost { @apply btn bg-white/70 text-forest ring-1 ring-forest/15 hover:bg-white hover:ring-forest/30; }
+  .field { @apply w-full rounded-2xl bg-white/80 px-3.5 py-3 text-sm text-forest outline-none ring-1 ring-sand transition duration-300 placeholder:text-forest/35 hover:ring-sage focus:bg-white focus:ring-2 focus:ring-olive; }
+}
+
+/* ---------- photo helpers ---------- */
+.aurora { background-size: 220% 220%; animation: aurora 9s ease-in-out infinite; }
+@keyframes aurora { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.kenburns { animation: kenburns 18s ease-in-out infinite alternate; }
+@keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.14) translate(-1.5%, -1%); } }
+.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s ease-out, box-shadow .4s; }
+.tilt:hover { box-shadow: 0 24px 54px rgba(28,51,38,.28); }
+
+/* ---------- nav + hearts ---------- */
+.plus-pulse::before { content: ""; position: absolute; inset: -4px; border-radius: 9999px; border: 2px solid #D3F25B; animation: ring 2.4s ease-out infinite; }
+@keyframes ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+.heart-on { animation: pop .5s cubic-bezier(.3,1.6,.5,1); position: relative; }
+.heart-on::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; border: 2px solid #E8643C; animation: ring .6s ease-out forwards; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.pop-in { animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
+.floaty { animation: floaty 4.5s ease-in-out infinite; }
+@keyframes floaty { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+
+/* ---------- loading plane ---------- */
+.plane { position: absolute; left: 0; top: 0; offset-path: path("M14 104 C 70 6, 150 128, 286 22"); offset-rotate: auto; animation: fly 3.6s cubic-bezier(.45,.05,.4,.95) infinite; }
+@keyframes fly { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.route { fill: none; stroke: #55663F; stroke-width: 2.2; stroke-dasharray: 3 9; stroke-linecap: round; animation: dash 6s linear infinite reverse; }
+
+/* ---------- markdown ---------- */
+.md { line-height: 1.7; color: #2b3a31; }
+.md > :first-child { margin-top: 0; }
+.md h1, .md h2, .md h3, .md h4 { font-family: Outfit, sans-serif; color: #1C3326; margin: 1.1em 0 .4em; line-height: 1.25; font-weight: 600; }
+.md h1 { font-size: 1.7rem; } .md h2 { font-size: 1.45rem; } .md h3 { font-size: 1.2rem; } .md h4 { font-size: 1.05rem; }
+.md p { margin: .6em 0; }
+.md ul { list-style: disc; padding-left: 1.25rem; } .md ol { list-style: decimal; padding-left: 1.25rem; }
+.md li { margin: .25em 0; } .md li::marker { color: #55663F; }
+.md a { color: #55663F; text-decoration: underline; text-underline-offset: 3px; }
+.md strong { color: #1C3326; }
+.md table { border-collapse: collapse; min-width: 100%; font-size: .9rem; }
+.md th, .md td { border-bottom: 1px solid #DDE3D0; padding: .6rem .8rem; text-align: left; min-width: 7rem; vertical-align: top; }
+.md th { background: #EEF4D4; color: #1C3326; font-weight: 600; }
+.md tbody tr { transition: background .25s; } .md tbody tr:hover { background: #F4F8E4; }
+
+.tm-pin { width: 28px; height: 28px; background: #55663F; border: 3px solid #D3F25B; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 3px 8px rgba(0,0,0,.35); animation: pinDrop .7s cubic-bezier(.3,1.5,.5,1); }
+@keyframes pinDrop { from { transform: translateY(-30px) rotate(-45deg); opacity: 0; } to { transform: rotate(-45deg); opacity: 1; } }
